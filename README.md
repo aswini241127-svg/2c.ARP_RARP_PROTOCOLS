@@ -1,7 +1,4 @@
 # 2c.SIMULATING ARP /RARP PROTOCOLS
-```
-DEVELOPED BY: ASWINI       REG NO: 212225240015
-```
 ## AIM
 To write a python program for simulating ARP protocols using TCP.
 ## ALGORITHM:
@@ -18,64 +15,112 @@ To write a python program for simulating ARP protocols using TCP.
 stored.
 4. Read the IP address which is send by the client.
 5. Map the IP address with its MAC address and return the MAC address to client.
+P
 ## PROGRAM - ARP
-```
-client side:
-import socket 
-s=socket.socket() 
-s.bind(('localhost',8000)) 
-s.listen(5) 
-c,addr=s.accept() 
-address={"165.165.80.80":"6A:08:AA:C2","165.165.79.1":"8A:BC:E3:FA"}; 
-while True: 
-  ip=c.recv(1024).decode() 
-  try: 
-    c.send(address[ip].encode()) 
-  except KeyError: 
-    c.send("Not Found".encode())
-server side:
-import socket 
-s=socket.socket() 
-s.connect(('localhost',8000)) 
-while True: 
-    ip=input("Enter logical Address : ") 
-    s.send(ip.encode()) 
-    print("MAC Address",s.recv(1024).decode())
-```
-## OUPUT - ARP
-<img width="1467" height="876" alt="image" src="https://github.com/user-attachments/assets/f4970095-79d9-469b-9873-275258dc630b" />
-<img width="1403" height="863" alt="image" src="https://github.com/user-attachments/assets/7646bf31-498b-4fb5-b23d-4138e0d0fa67" />
+### server.py
+~~~
+import socket
 
+s = socket.socket()
+s.bind(('localhost', 8000))
+s.listen(5)
+
+print("ARP Server is running...")
+
+# IP-MAC address mapping
+arp_table = {
+    "192.168.1.10": "AA:BB:CC:DD:EE:01",
+    "192.168.1.20": "AA:BB:CC:DD:EE:02",
+    "192.168.1.30": "AA:BB:CC:DD:EE:03"
+}
+
+while True:
+    c, addr = s.accept()
+    print("Client connected:", addr)
+
+    ip = c.recv(1024).decode()
+
+    if ip in arp_table:
+        mac = arp_table[ip]
+        c.send(mac.encode())
+    else:
+        c.send("IP address not found".encode())
+
+    c.close()
+~~~
+### client.py
+~~~
+import socket
+
+s = socket.socket()
+s.connect(('localhost', 8000))
+
+ip = input("Enter IP address: ")
+
+s.send(ip.encode())
+
+mac = s.recv(1024).decode()
+
+print("MAC Address:", mac)
+
+s.close()
+~~~
+## OUPUT - ARP
+<img width="716" height="243" alt="Screenshot 2026-11-23 084354" src="https://github.com/user-attachments/assets/04921e86-ece6-4ad3-9878-7a1721848468" />
+<img width="705" height="250" alt="Screenshot 2026-11-23 084409" src="https://github.com/user-attachments/assets/b03c2696-c0de-4751-9e85-a11f76772295" />
 
 ## PROGRAM - RARP
-```
-client side:
+### server.py
+~~~
 import socket
+
 s = socket.socket()
-s.connect(('localhost',9000))
-while True:
-    ip = input("Enter MAC Address : ")
-    s.send(ip.encode())
-    print("Logical Address", s.recv(1024).decode())
-server side:
-import socket
-s = socket.socket()
-s.bind(('localhost',9000))
+s.bind(('localhost', 8001))
 s.listen(5)
-c, addr = s.accept()
-address = { "6A:08:AA:C2":"192.168.1.100", "A:BC:E3:FA":"192.168.1.99"}
+
+print("RARP Server is running...")
+
+# MAC-IP address mapping
+rarp_table = {
+    "AA:BB:CC:DD:EE:01": "192.168.1.10",
+    "AA:BB:CC:DD:EE:02": "192.168.1.20",
+    "AA:BB:CC:DD:EE:03": "192.168.1.30"
+}
+
 while True:
-    ip = c.recv(1024).decode()
-    try:
-        c.send(address[ip].encode())
-    except KeyError:
-        c.send("Not Found".encode())
-```
+    c, addr = s.accept()
+    print("Client connected:", addr)
+
+    mac = c.recv(1024).decode().upper()
+
+    if mac in rarp_table:
+        ip = rarp_table[mac]
+        c.send(ip.encode())
+    else:
+        c.send("MAC address not found".encode())
+
+    c.close()
+~~~
+### client.py
+~~~
+import socket
+
+s = socket.socket()
+s.connect(('localhost', 8001))
+
+mac = input("Enter MAC address: ")
+
+s.send(mac.encode())
+
+ip = s.recv(1024).decode()
+
+print("IP Address:", ip)
+
+s.close()
+~~~
 ## OUPUT -RARP
-<img width="1212" height="827" alt="image" src="https://github.com/user-attachments/assets/c6b78230-a007-414c-9275-bb8d2f93a32e" />
-<img width="1028" height="741" alt="image" src="https://github.com/user-attachments/assets/20661752-8622-4bc5-9f31-14a22f1cddfd" />
-
-
+<img width="692" height="267" alt="Screenshot 2026-11-23 084423" src="https://github.com/user-attachments/assets/d2f397f9-c8f2-49c3-b0af-48963896dd2e" />
+<img width="675" height="263" alt="Screenshot 2026-11-23 084434" src="https://github.com/user-attachments/assets/45764d52-22e3-456f-bcc6-8ea54fc48138" />
 
 ## RESULT
 Thus, the python program for simulating ARP protocols using TCP was successfully 
